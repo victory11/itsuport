@@ -20,9 +20,16 @@
         masterData: { admin: [], ruangan: [], jenis: [] },
         masterType: null,
         isSubmitting: false,
-        // === TAMBAHKAN 2 BARIS INI ===
         currentPage: 1,
-        itemsPerPage: 10
+        itemsPerPage: 10,
+        // === TAMBAHKAN STATE LAPORAN ===
+        laporanFilter: {
+            tanggalMulai: '',
+            tanggalAkhir: '',
+            status: 'semua',
+            ruangan: 'semua'
+        },
+        laporanFiltered: []
     };
 
     function initAdminApp() {
@@ -205,7 +212,12 @@
         } else if (section === 'masterData') {
             document.getElementById('sectionMasterData').classList.add('active');
             loadMasterData();
+        } else if (section === 'laporan') { // ← TAMBAHKAN CASE INI
+            document.getElementById('sectionLaporan').classList.add('active');
+            initLaporan();
         }
+
+        closeSidebar();
     }
 
     function loadDashboardData() {
@@ -904,6 +916,324 @@ function resetPagination() {
     state.currentPage = 1;
 }
 
+// ============================================
+// LAPORAN & EXPORT PDF
+// ============================================
+
+function initLaporan() {
+    populateFilterRuangan();
+    setDefaultTanggalFilter();
+    renderLaporan();
+    bindLaporanEvents();
+}
+
+function populateFilterRuangan() {
+    const select = document.getElementById('filterRuanganLaporan');
+    if (!select) return;
+    
+    select.innerHTML = '<option value="semua">Semua Ruangan</option>';
+    
+    if (state.masterData.ruangan && state.masterData.ruangan.length > 0) {
+        state.masterData.ruangan.forEach(r => {
+            const opt = document.createElement('option');
+            opt.value = r.nama;
+            opt.textContent = r.nama;
+            select.appendChild(opt);
+        });
+    } else {
+        // Fallback ruangan umum
+        const ruanganDefault = ['IGD', 'ICU', 'IBS', 'Rawat Inap', 'Poliklinik', 'Laboratorium', 'Radiologi', 'Farmasi'];
+        ruanganDefault.forEach(r => {
+            const opt = document.createElement('option');
+            opt.value = r;
+            opt.textContent = r;
+            select.appendChild(opt);
+        });
+    }
+}
+
+function setDefaultTanggalFilter() {
+    const today = new Date();
+    const firstDay = new Date(today.getFullYear(), today.getMonth(), 1);
+    
+    const formatDate = (d) => {
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    };
+    
+    const inputMulai = document.getElementById('filterTanggalMulai');
+    const inputAkhir = document.getElementById('filterTanggalAkhir');
+    
+    if (inputMulai) inputMulai.value = formatDate(firstDay);
+    if (inputAkhir) inputAkhir.value = formatDate(today);
+}
+
+function bindLaporanEvents() {
+    const btnTerapkan = document.getElementById('btnTerapkanFilterLaporan') || document.getElementById('btnTerapkanFilter');
+    const btnReset = document.getElementById('btnResetFilterLaporan');
+    const btnExport = document.getElementById('btnExportPDF');
+    
+    if (btnTerapkan) {
+        btnTerapkan.addEventListener('click', function() {
+            terapkanFilterLaporan();
+        });
+    }
+    
+    if (btnReset) {
+        btnReset.addEventListener('click', function() {
+            resetFilterLaporan();
+        });
+    }
+    
+    if (btnExport) {
+        btnExport.addEventListener('click', function() {
+            exportPDF();
+        });
+    }
+}
+
+function terapkanFilterLaporan() {
+    const tanggalMulai = document.getElementById('filterTanggalMulai').value;
+    const tanggalAkhir = document.getElementById('filterTanggalAkhir').value;
+    const status = document.getElementById('filterStatusLaporan').value;
+    const ruangan = document.getElementById('filterRuanganLaporan').value;
+    
+    state.laporanFilter = { tanggalMulai, tanggalAkhir, status, ruangan };
+    
+    filterDanRenderLaporan();
+    showToast('success', 'Filter Diterapkan', 'Laporan telah difilter sesuai kriteria');
+}
+
+function resetFilterLaporan() {
+    setDefaultTanggalFilter();
+    document.getElementById('filterStatusLaporan').value = 'semua';
+    document.getElementById('filterRuanganLaporan').value = 'semua';
+    
+    state.laporanFilter = {
+        tanggalMulai: document.getElementById('filterTanggalMulai').value,
+        tanggalAkhir: document.getElementById('filterTanggalAkhir').value,
+        status: 'semua',
+        ruangan: 'semua'
+    };
+    
+    filterDanRenderLaporan();
+    showToast('info', 'Filter Direset', 'Menampilkan semua keluhan');
+}
+
+function filterDanRenderLaporan() {
+    const { tanggalMulai, tanggalAkhir, status, ruangan } = state.laporanFilter;
+    
+    state.laporanFiltered = state.keluhanList.filter(k => {
+        // Filter tanggal
+        if (tanggalMulai) {
+            const tglKeluhan = new Date(k.tanggalKeluhan);
+            const tglMulai = new Date(tanggalMulai);
+            tglMulai.setHours(0, 0, 0, 0);
+            if (tglKeluhan < tglMulai) return false;
+        }
+        
+        if (tanggalAkhir) {
+            const tglKeluhan = new Date(k.tanggalKeluhan);
+            const tglAkhir = new Date(tanggalAkhir);
+            tglAkhir.setHours(23, 59, 59, 999);
+            if (tglKeluhan > tglAkhir) return false;
+        }
+        
+        // Filter status
+        if (status !== 'semua' && k.status !== status) return false;
+        
+        // Filter ruangan
+        if (ruangan !== 'semua' && k.ruangan !== ruangan) return false;
+        
+        return true;
+    });
+    
+    // Sort by tanggal terbaru
+    state.laporanFiltered.sort((a, b) => new Date(b.tanggalKeluhan) - new Date(a.tanggalKeluhan));
+    
+    updateStatistikLaporan();
+    renderTabelLaporan();
+}
+
+function updateStatistikLaporan() {
+    const data = state.laporanFiltered;
+    const total = data.length;
+    const selesai = data.filter(k => k.status === 'Selesai').length;
+    const proses = data.filter(k => k.status === 'Dalam Proses').length;
+    const tidak = data.filter(k => k.status === 'Tidak Dapat Ditindaklanjuti').length;
+    
+    const elTotal = document.getElementById('lapStatTotal');
+    const elSelesai = document.getElementById('lapStatSelesai');
+    const elProses = document.getElementById('lapStatProses');
+    const elTidak = document.getElementById('lapStatTidak');
+    
+    if (elTotal) elTotal.textContent = total;
+    if (elSelesai) elSelesai.textContent = selesai;
+    if (elProses) elProses.textContent = proses;
+    if (elTidak) elTidak.textContent = tidak;
+}
+
+function renderTabelLaporan() {
+    const tbody = document.getElementById('tabelLaporanBody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+    
+    const infoText = document.getElementById('laporanInfoText');
+    
+    if (state.laporanFiltered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--color-text-muted);">Tidak ada data keluhan sesuai filter</td></tr>';
+        if (infoText) infoText.textContent = 'Tidak ada data untuk ditampilkan';
+        return;
+    }
+    
+    // Update info text
+    const { tanggalMulai, tanggalAkhir, status, ruangan } = state.laporanFilter;
+    let infoParts = [];
+    if (tanggalMulai && tanggalAkhir) {
+        infoParts.push(`${formatTanggalShort(tanggalMulai)} - ${formatTanggalShort(tanggalAkhir)}`);
+    }
+    if (status !== 'semua') infoParts.push(`Status: ${status}`);
+    if (ruangan !== 'semua') infoParts.push(`Ruangan: ${ruangan}`);
+    
+    if (infoText) {
+        infoText.textContent = infoParts.length > 0 
+            ? `Menampilkan ${state.laporanFiltered.length} keluhan (${infoParts.join(' • ')})`
+            : `Menampilkan semua ${state.laporanFiltered.length} keluhan`;
+    }
+    
+    // Render rows
+    state.laporanFiltered.forEach((k, index) => {
+        const tr = document.createElement('tr');
+        const statusClass = k.status === 'Selesai' ? 'status-selesai' : k.status === 'Dalam Proses' ? 'status-proses' : 'status-tidak';
+        const statusIcon = k.status === 'Selesai' ? 'check-circle-2' : k.status === 'Dalam Proses' ? 'loader' : 'ban';
+        
+        tr.innerHTML = `
+            <td>${index + 1}</td>
+            <td><span class="ticket-link">${escapeHtml(k.idTiket)}</span></td>
+            <td>${escapeHtml(formatTanggalShort(k.tanggalKeluhan))}</td>
+            <td>${escapeHtml(k.ruangan)}</td>
+            <td>${escapeHtml(k.jenisKeluhan)}${k.subJenisKeluhan ? '<br><small>' + escapeHtml(k.subJenisKeluhan) + '</small>' : ''}</td>
+            <td style="max-width:250px;"><small>${escapeHtml(truncate(k.deskripsi, 80))}</small></td>
+            <td><span class="status-badge-table ${statusClass}"><i data-lucide="${statusIcon}"></i>${escapeHtml(k.status)}</span></td>
+            <td>${escapeHtml(k.waktuRespons || '-')}</td>
+        `;
+        tbody.appendChild(tr);
+    });
+    
+    lucide.createIcons();
+}
+
+function formatTanggalShort(tanggal) {
+    if (!tanggal) return '-';
+    try {
+        const d = new Date(tanggal);
+        const bulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        return `${d.getDate()} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
+    } catch (e) {
+        return tanggal;
+    }
+}
+
+function exportPDF() {
+    if (state.laporanFiltered.length === 0) {
+        showToast('warning', 'Tidak Ada Data', 'Tidak ada data untuk di-export. Ubah filter terlebih dahulu.');
+        return;
+    }
+    
+    const btnExport = document.getElementById('btnExportPDF');
+    if (btnExport) {
+        btnExport.disabled = true;
+        btnExport.classList.add('btn-loading');
+    }
+    
+    showToast('info', 'Membuat PDF', 'Sedang memproses laporan...');
+    
+    // Tampilkan header & footer PDF
+    const pdfHeader = document.getElementById('laporanPdfHeader');
+    const pdfFooter = document.getElementById('laporanPdfFooter');
+    if (pdfHeader) pdfHeader.style.display = 'block';
+    if (pdfFooter) pdfFooter.style.display = 'block';
+    
+    // Isi meta PDF
+    const { tanggalMulai, tanggalAkhir, status, ruangan } = state.laporanFilter;
+    const periodeText = (tanggalMulai && tanggalAkhir) 
+        ? `${formatTanggalShort(tanggalMulai)} - ${formatTanggalShort(tanggalAkhir)}`
+        : 'Semua Periode';
+    
+    const elPeriode = document.getElementById('pdfPeriode');
+    const elTanggalCetak = document.getElementById('pdfTanggalCetak');
+    const elAdmin = document.getElementById('pdfAdmin');
+    const elTtdTanggal = document.getElementById('pdfTtdTanggal');
+    const elTtdNama = document.getElementById('pdfTtdNama');
+    
+    if (elPeriode) elPeriode.textContent = periodeText;
+    if (elTanggalCetak) elTanggalCetak.textContent = formatTanggalLengkap(new Date());
+    if (elAdmin) {
+        const session = sessionStorage.getItem('adminSession');
+        const admin = session ? JSON.parse(session) : null;
+        elAdmin.textContent = admin ? admin.namaAdmin : 'Admin IT';
+    }
+    if (elTtdTanggal) elTtdTanggal.textContent = formatTanggalLengkap(new Date());
+    if (elTtdNama) {
+        const session = sessionStorage.getItem('adminSession');
+        const admin = session ? JSON.parse(session) : null;
+        elTtdNama.textContent = admin ? admin.namaAdmin : 'Admin IT';
+    }
+    
+    // Element yang akan di-convert ke PDF
+    const element = document.getElementById('laporanContent');
+    
+    const opt = {
+        margin: [10, 10, 10, 10],
+        filename: `Laporan_IT_${tanggalMulai || 'all'}_sampai_${tanggalAkhir || 'all'}.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { 
+            scale: 2,
+            useCORS: true,
+            letterRendering: true,
+            scrollY: 0
+        },
+        jsPDF: { 
+            unit: 'mm', 
+            format: 'a4', 
+            orientation: 'landscape'
+        },
+        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+    };
+    
+    html2pdf().set(opt).from(element).save().then(() => {
+        // Sembunyikan lagi header/footer PDF
+        if (pdfHeader) pdfHeader.style.display = 'none';
+        if (pdfFooter) pdfFooter.style.display = 'none';
+        
+        if (btnExport) {
+            btnExport.disabled = false;
+            btnExport.classList.remove('btn-loading');
+        }
+        
+        showToast('success', 'PDF Berhasil', 'Laporan berhasil di-download');
+    }).catch(err => {
+        console.error('PDF Error:', err);
+        if (pdfHeader) pdfHeader.style.display = 'none';
+        if (pdfFooter) pdfFooter.style.display = 'none';
+        if (btnExport) {
+            btnExport.disabled = false;
+            btnExport.classList.remove('btn-loading');
+        }
+        showToast('error', 'Gagal Export PDF', err.message || 'Terjadi kesalahan saat membuat PDF');
+    });
+}
+
+function formatTanggalLengkap(date) {
+    const tanggal = date.getDate();
+    const bulan = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const tahun = date.getFullYear();
+    const jam = String(date.getHours()).padStart(2, '0');
+    const menit = String(date.getMinutes()).padStart(2, '0');
+    return `${tanggal} ${bulan[date.getMonth()]} ${tahun}, ${jam}:${menit}`;
+}
 
 
 })();

@@ -2831,3 +2831,259 @@ body {
         display: none;
     }
 }
+
+/* ============================================
+   LAPORAN & EXPORT PDF
+   ============================================ */
+.laporan-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.laporan-header h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.laporan-header p {
+    font-size: 14px;
+    color: var(--color-text-muted);
+    margin: 0;
+}
+
+.laporan-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.laporan-filter-card {
+    margin-bottom: 20px;
+}
+
+.filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    align-items: end;
+}
+
+.filter-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.filter-item-actions {
+    justify-content: flex-end;
+}
+
+.filter-item .form-label {
+    margin-bottom: 0;
+}
+
+.filter-item .form-label svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* Statistik Laporan */
+.stats-laporan {
+    margin-bottom: 20px;
+}
+
+.stat-laporan-card {
+    padding: 16px;
+}
+
+.stat-laporan-card .stat-value {
+    font-size: 28px;
+}
+
+/* Info Bar */
+.laporan-info-bar {
+    padding: 12px 20px;
+    background: rgba(139, 69, 19, 0.05);
+    border-bottom: 1px solid var(--color-border);
+    font-size: 13px;
+    color: var(--color-text-muted);
+    font-weight: 500;
+}
+
+/* PDF Header (hanya muncul saat export) */
+.laporan-pdf-header {
+    padding: 20px;
+    border-bottom: 2px solid var(--color-primary);
+    margin-bottom: 16px;
+}
+
+.pdf-header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.pdf-logo-area {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.pdf-logo-circle {
+    width: 56px;
+    height: 56px;
+    background: var(--color-primary);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.pdf-logo-circle svg {
+    width: 28px;
+    height: 28px;
+}
+
+.pdf-logo-area h1 {
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 4px 0;
+    color: var(--color-primary);
+}
+
+.pdf-logo-area p {
+    font-size: 13px;
+    color: var(--color-text-muted);
+    margin: 0;
+}
+
+.pdf-meta {
+    text-align: right;
+    font-size: 13px;
+    line-height: 1.8;
+    color: var(--color-text);
+}
+
+.pdf-meta strong {
+    color: var(--color-text);
+}
+
+/* Tabel Laporan */
+#tabelLaporan th,
+#tabelLaporan td {
+    font-size: 12px;
+    padding: 10px 12px;
+}
+
+#tabelLaporan th {
+    font-size: 11px;
+}
+
+/* PDF Footer */
+.laporan-footer {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--color-border);
+}
+
+.footer-signature {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 20px;
+}
+
+.signature-box {
+    text-align: center;
+    min-width: 200px;
+    font-size: 13px;
+}
+
+.signature-box p {
+    margin: 4px 0;
+}
+
+.signature-space {
+    height: 70px;
+}
+
+.signature-name {
+    font-weight: 700;
+    text-decoration: underline;
+    border-top: 1px solid var(--color-text);
+    padding-top: 4px;
+    display: inline-block;
+}
+
+.footer-note {
+    text-align: center;
+    font-size: 11px;
+    color: var(--color-text-muted);
+    font-style: italic;
+    margin-top: 20px;
+}
+
+/* Responsive Laporan */
+@media (max-width: 768px) {
+    .laporan-header {
+        flex-direction: column;
+    }
+    
+    .laporan-actions {
+        width: 100%;
+    }
+    
+    .laporan-actions .btn {
+        flex: 1;
+    }
+    
+    .filter-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .stats-laporan {
+        grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .pdf-header-top {
+        flex-direction: column;
+    }
+    
+    .pdf-meta {
+        text-align: left;
+    }
+}
+
+/* Print Styles */
+@media print {
+    .sidebar,
+    .admin-topbar,
+    .laporan-actions,
+    .laporan-filter-card,
+    .stats-laporan,
+    .laporan-info-bar {
+        display: none !important;
+    }
+    
+    .admin-main {
+        margin-left: 0;
+    }
+    
+    .laporan-pdf-header,
+    .laporan-footer {
+        display: block !important;
+    }
+    
+    #laporanContent {
+        border: none;
+        box-shadow: none;
+    }
+}

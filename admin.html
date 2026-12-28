@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin IT - Dashboard RSUD Patut Patuh Patju</title>
     <link rel="stylesheet" href="style.css">
+    <!-- Library untuk Export PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 </head>
 <body class="admin-page">
@@ -29,6 +31,11 @@
                 <i data-lucide="inbox"></i>
                 <span>List Keluhan Masuk</span>
                 <span class="nav-badge" id="navBadge">14</span>
+            </a>
+                    <!-- === TAMBAHKAN MENU LAPORAN INI === -->
+            <a href="#" class="nav-item" data-section="laporan">
+                <i data-lucide="file-bar-chart"></i>
+                <span>Laporan</span>
             </a>
             <a href="#" class="nav-item" data-section="masterData">
                 <i data-lucide="database"></i>
@@ -216,6 +223,164 @@
                 </div>
             </div>
         </section>
+
+        <!-- Laporan Section -->
+<section class="admin-section" id="sectionLaporan">
+    <div class="laporan-header">
+        <div>
+            <h2>Laporan Keluhan IT</h2>
+            <p>Filter dan export data keluhan dalam format PDF untuk dokumentasi</p>
+        </div>
+        <div class="laporan-actions">
+            <button class="btn btn-outline" id="btnResetFilterLaporan" type="button">
+                <i data-lucide="rotate-ccw"></i>
+                Reset Filter
+            </button>
+            <button class="btn btn-primary" id="btnExportPDF" type="button">
+                <i data-lucide="file-down"></i>
+                Export PDF
+            </button>
+        </div>
+    </div>
+
+    <!-- Filter Laporan -->
+    <div class="card laporan-filter-card">
+        <div class="filter-grid">
+            <div class="filter-item">
+                <label class="form-label">
+                    <i data-lucide="calendar"></i>
+                    Tanggal Mulai
+                </label>
+                <input type="date" id="filterTanggalMulai" class="form-input">
+            </div>
+            <div class="filter-item">
+                <label class="form-label">
+                    <i data-lucide="calendar"></i>
+                    Tanggal Akhir
+                </label>
+                <input type="date" id="filterTanggalAkhir" class="form-input">
+            </div>
+            <div class="filter-item">
+                <label class="form-label">
+                    <i data-lucide="tag"></i>
+                    Status
+                </label>
+                <select id="filterStatusLaporan" class="form-select">
+                    <option value="semua">Semua Status</option>
+                    <option value="Dalam Proses">Dalam Proses</option>
+                    <option value="Selesai">Selesai</option>
+                    <option value="Tidak Dapat Ditindaklanjuti">Tidak Ditindaklanjuti</option>
+                </select>
+            </div>
+            <div class="filter-item">
+                <label class="form-label">
+                    <i data-lucide="door-open"></i>
+                    Ruangan
+                </label>
+                <select id="filterRuanganLaporan" class="form-select">
+                    <option value="semua">Semua Ruangan</option>
+                </select>
+            </div>
+            <div class="filter-item filter-item-actions">
+                <label class="form-label">&nbsp;</label>
+                <button class="btn btn-primary btn-block" id="btnTerapkanFilter" type="button">
+                    <i data-lucide="filter"></i>
+                    Terapkan Filter
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistik Ringkasan Laporan -->
+    <div class="stats-grid stats-laporan" id="statsLaporan">
+        <div class="stat-card stat-laporan-card">
+            <div class="stat-header">
+                <span class="stat-label">Total Keluhan</span>
+                <div class="stat-icon bg-brown"><i data-lucide="ticket"></i></div>
+            </div>
+            <div class="stat-value" id="lapStatTotal">0</div>
+        </div>
+        <div class="stat-card stat-laporan-card">
+            <div class="stat-header">
+                <span class="stat-label">Selesai</span>
+                <div class="stat-icon bg-green"><i data-lucide="check-circle-2"></i></div>
+            </div>
+            <div class="stat-value text-green" id="lapStatSelesai">0</div>
+        </div>
+        <div class="stat-card stat-laporan-card">
+            <div class="stat-header">
+                <span class="stat-label">Dalam Proses</span>
+                <div class="stat-icon bg-yellow"><i data-lucide="loader"></i></div>
+            </div>
+            <div class="stat-value text-brown" id="lapStatProses">0</div>
+        </div>
+        <div class="stat-card stat-laporan-card">
+            <div class="stat-header">
+                <span class="stat-label">Tidak Ditindaklanjuti</span>
+                <div class="stat-icon bg-red"><i data-lucide="ban"></i></div>
+            </div>
+            <div class="stat-value text-red" id="lapStatTidak">0</div>
+        </div>
+    </div>
+
+    <!-- Area Laporan yang akan di-export ke PDF -->
+    <div class="card" id="laporanContent">
+        <div class="laporan-pdf-header" id="laporanPdfHeader" style="display:none;">
+            <div class="pdf-header-top">
+                <div class="pdf-logo-area">
+                    <div class="pdf-logo-circle">
+                        <i data-lucide="headset"></i>
+                    </div>
+                    <div>
+                        <h1>RSUD Patut Patuh Patju</h1>
+                        <p>IT Support - Laporan Keluhan Teknologi Informasi</p>
+                    </div>
+                </div>
+                <div class="pdf-meta">
+                    <div><strong>Periode:</strong> <span id="pdfPeriode">-</span></div>
+                    <div><strong>Dicetak:</strong> <span id="pdfTanggalCetak">-</span></div>
+                    <div><strong>Admin:</strong> <span id="pdfAdmin">-</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="laporan-info-bar">
+            <span id="laporanInfoText">Menampilkan semua keluhan</span>
+        </div>
+
+        <div class="table-responsive">
+            <table class="data-table" id="tabelLaporan">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>No Tiket</th>
+                        <th>Tanggal</th>
+                        <th>Ruangan</th>
+                        <th>Jenis Keluhan</th>
+                        <th>Deskripsi</th>
+                        <th>Status</th>
+                        <th>Waktu Respons</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelLaporanBody">
+                </tbody>
+            </table>
+        </div>
+
+        <div class="laporan-footer" id="laporanPdfFooter" style="display:none;">
+            <div class="footer-signature">
+                <div class="signature-box">
+                    <p>Patut Patuh Patju, <span id="pdfTtdTanggal">-</span></p>
+                    <p>Admin IT Support</p>
+                    <div class="signature-space"></div>
+                    <p class="signature-name" id="pdfTtdNama">-</p>
+                </div>
+            </div>
+            <p class="footer-note">Dokumen ini dicetak otomatis dari Sistem Aduan IT Support RSUD Patut Patuh Patju</p>
+        </div>
+    </div>
+</section>
+
     </main>
 
     <!-- Modal Tindak Lanjut -->
