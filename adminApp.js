@@ -923,7 +923,10 @@ function resetPagination() {
 function initLaporan() {
     populateFilterRuangan();
     setDefaultTanggalFilter();
-    renderLaporan();
+    
+    // PERBAIKAN: Ganti renderLaporan() menjadi filterDanRenderLaporan()
+    filterDanRenderLaporan(); 
+    
     bindLaporanEvents();
 }
 
