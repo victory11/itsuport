@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IT Support RSUD Patut Patuh Patju - Portal Aduan</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body class="public-page">
+    <!-- Header -->
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <div class="brand">
+                <div class="brand-icon">
+                    <i data-lucide="headset"></i>
+                </div>
+                <div class="brand-text">
+                    <h1>IT Support RSUD Patut Patuh Patju</h1>
+                    <p>Portal Aduan & Keluhan Layanan Teknologi Informasi</p>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <button class="btn btn-outline" id="btnCekTiket">
+                    <i data-lucide="search"></i>
+                        Cek Status Tiket
+                </button>
+                <button class="btn btn-outline" id="btnLoginAdmin">
+                    <i data-lucide="shield-check"></i>
+                        Login Admin IT
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container main-content">
+        <section class="form-section">
+            <!-- Statistik Layanan Publik -->
+<section class="stats-public" id="statsPublic">
+    <div class="stats-public-header">
+        <h3>
+            <i data-lucide="activity"></i>
+            Statistik Layanan IT Hari Ini
+        </h3>
+        <p>Transparansi penanganan keluhan IT RSUD Patut Patuh Patju</p>
+    </div>
+    <div class="stats-public-grid">
+        <div class="stat-public-card stat-proses">
+            <div class="stat-public-icon">
+                <i data-lucide="loader"></i>
+            </div>
+            <div class="stat-public-info">
+                <span class="stat-public-value" id="pubStatProses">-</span>
+                <span class="stat-public-label">Dalam Proses</span>
+            </div>
+        </div>
+        <div class="stat-public-card stat-selesai">
+            <div class="stat-public-icon">
+                <i data-lucide="check-circle-2"></i>
+            </div>
+            <div class="stat-public-info">
+                <span class="stat-public-value" id="pubStatSelesai">-</span>
+                <span class="stat-public-label">Selesai</span>
+            </div>
+        </div>
+        <div class="stat-public-card stat-tidak">
+            <div class="stat-public-icon">
+                <i data-lucide="ban"></i>
+            </div>
+            <div class="stat-public-info">
+                <span class="stat-public-value" id="pubStatTidak">-</span>
+                <span class="stat-public-label">Tidak Ditindaklanjuti</span>
+            </div>
+        </div>
+    </div>
+</section>
+            <div class="section-header">
+                <h2>Laporkan Kendala IT Ruangan</h2>
+                <p>Isi formulir di bawah ini untuk mendapatkan nomor tiket penanganan langsung dari tim IT Support.</p>
+            </div>
+
+            <form id="formKeluhan" class="aduan-form" novalidate>
+                <!-- Row 1: Tanggal & Ruangan -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i data-lucide="calendar-clock"></i>
+                            Tanggal Keluhan
+                            <span class="badge-realtime">
+                                <i data-lucide="clock"></i>
+                                Real-time
+                            </span>
+                        </label>
+                        <input type="datetime-local" id="tanggalKeluhan" class="form-input" required>
+                        <small class="form-hint">Otomatis waktu saat ini atau pilih manual</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i data-lucide="door-open"></i>
+                            Ruangan / Unit
+                            </label>
+                    <div class="searchable-select" id="ruanganSelect">
+                        <input type="text" id="ruanganInput" class="form-input" 
+                            placeholder="Ketik untuk mencari ruangan..." 
+                            autocomplete="off" required>
+                        <input type="hidden" id="ruangan" name="ruangan" required>
+                        <div class="searchable-dropdown" id="ruanganDropdown"></div>
+                    </div>
+                        <small class="form-hint">Daftar ruangan dikelola dari Master Data • Ketik untuk mencari</small>
+                    </div>
+                </div>
+
+                <!-- Row 2: Jenis & Sub-Jenis -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i data-lucide="tags"></i>
+                            Jenis Keluhan
+                        </label>
+                        <select id="jenisKeluhan" class="form-select" required>
+                            <option value="">Pilih jenis keluhan...</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i data-lucide="smartphone"></i>
+                            Detail Perangkat / Sub-Jenis
+                        </label>
+                        <select id="subJenisKeluhan" class="form-select" required>
+                            <option value="">Pilih sub-jenis...</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Deskripsi -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <i data-lucide="file-text"></i>
+                        Deskripsi / Uraian Keluhan
+                    </label>
+                    <p class="form-hint-top">Contoh uraian cepat (klik untuk mengisi otomatis):</p>
+                    <div class="chip-container">
+                        <button type="button" class="chip" data-text="Printer macet dan tidak bisa mencetak.">
+                            <i data-lucide="printer"></i>
+                            Printer macet / tidak cetak
+                        </button>
+                        <button type="button" class="chip" data-text="Komputer tidak mau menyala / mati total.">
+                            <i data-lucide="monitor"></i>
+                            Komputer mati total
+                        </button>
+                        <button type="button" class="chip" data-text="Koneksi jaringan LAN / Wi-Fi terputus.">
+                            <i data-lucide="wifi-off"></i>
+                            Jaringan LAN / Wi-Fi putus
+                        </button>
+                        <button type="button" class="chip" data-text="Aplikasi SIMRS error / gagal login.">
+                            <i data-lucide="activity"></i>
+                            SIMRS error / gagal login
+                        </button>
+                    </div>
+                    <textarea id="deskripsi" class="form-textarea" rows="4" 
+                        placeholder="Jelaskan keluhan Anda secara detail..." required></textarea>
+                </div>
+
+                <!-- Upload Foto -->
+                <!-- Upload Foto dengan Preview & Progress -->
+                 <div class="form-group">
+                    <label class="form-label">
+                        <i data-lucide="camera"></i>
+                        Upload Foto Kendala (Opsional)
+                    </label>
+                    <div class="upload-zone" id="uploadZone">
+                        <!-- State 1: Belum ada foto -->
+                        <div class="upload-content" id="uploadEmpty">
+                            <div class="upload-icon">
+                                <i data-lucide="cloud-upload"></i>
+                            </div>
+                            <div class="upload-text">
+                                <strong>Upload Foto Kendala</strong>
+                                <p>Format .jpg, .png, .jpeg — Maksimal <strong>2 MB</strong> • Bisa dari galeri atau kamera</p>
+                            </div>
+                        </div>
+
+                        <!-- State 2: Preview foto -->
+                        <div class="upload-preview-container" id="uploadPreviewContainer" style="display:none;">
+                            <div class="preview-wrapper">
+                                <img id="previewImage" src="" alt="Preview Foto">
+                                <div class="preview-overlay">
+                                    <button type="button" class="btn-remove" id="btnRemoveFoto" title="Hapus foto">
+                                        <i data-lucide="x"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="preview-info">
+                                <div class="preview-filename" id="previewFilename">foto.jpg</div>
+                                <div class="preview-filesize" id="previewFilesize">0 KB</div>
+                            </div>
+                            <div class="upload-progress" id="uploadProgress" style="display:none;">
+                                <div class="progress-bar">
+                                    <div class="progress-fill" id="progressFill"></div>
+                                </div>
+                                <div class="progress-text" id="progressText">Membaca...</div>
+                            </div>
+                        </div>
+
+                        <!-- Tombol aksi -->
+                        <div class="upload-actions" id="uploadActions">
+                            <label class="btn btn-outline btn-sm" for="fotoKeluhan">
+                                <i data-lucide="image"></i>
+                                Pilih dari Galeri
+                            </label>
+                            <label class="btn btn-outline btn-sm" for="fotoKeluhanCamera">
+                                <i data-lucide="camera"></i>
+                                Ambil dari Kamera
+                            </label>
+                        </div>
+
+                        <!-- Input file (hidden) -->
+                        <input type="file" id="fotoKeluhan" accept="image/jpeg,image/png,image/jpg" hidden>
+                        <input type="file" id="fotoKeluhanCamera" accept="image/jpeg,image/png" capture="environment" hidden>
+                    </div>
+                    <small class="form-hint" id="fileInfo"></small>
+                </div>
+
+                <!-- Submit -->
+                <div class="form-footer">
+                    <div class="form-info">
+                        <i data-lucide="shield-check"></i>
+                        <span>Nomor tiket langsung muncul setelah keluhan dikirim.</span>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-lg" id="btnKirim">
+                        <i data-lucide="send"></i>
+                        <span>Kirim Keluhan</span>
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- Success Card (hidden by default) -->
+        <div class="success-card" id="successCard" style="display:none;">
+            <div class="success-icon">
+                <i data-lucide="ticket"></i>
+            </div>
+            <div class="success-content">
+                <p class="success-label">TIKET KELUHAN BERHASIL DIBUAT</p>
+                <h3 class="ticket-number" id="ticketNumber">IT-20261226-004</h3>
+                <p class="success-detail">
+                    Ruangan: <span id="successRuangan">IGD</span>
+                </p>
+                <div class="status-highlight" id="successStatusBadge">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Menunggu / Dalam Proses</span>
+                </div>
+                <p class="success-hint">Simpan nomor tiket Anda untuk melacak status penanganan</p>
+            </div>
+            <button class="btn btn-success" id="btnSalinTiket">
+                <i data-lucide="copy"></i>
+                Salin No Tiket
+            </button>
+        </div>
+    </main>
+
+    <!-- Login Modal -->
+    <div class="modal-overlay" id="loginModal" style="display:none;">
+        <div class="modal modal-sm">
+            <div class="modal-header">
+                <h3>Login Admin IT Support</h3>
+                <button class="btn-icon" id="btnCloseLogin">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <form id="formLogin" class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Username Admin</label>
+                    <input type="text" id="loginUsername" class="form-input" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="loginPassword" class="form-input" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">
+                    <i data-lucide="log-in"></i>
+                    Masuk ke Panel Admin
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Cek Status Tiket -->
+<div class="modal-overlay" id="modalCekTiket" style="display:none;">
+    <div class="modal modal-md">
+        <div class="modal-header">
+            <div class="modal-title-group">
+                <div class="modal-icon bg-brown">
+                    <i data-lucide="search"></i>
+                </div>
+                <div>
+                    <h3>Cek Status Tiket Keluhan</h3>
+                    <p class="modal-subtitle">Masukkan nomor tiket untuk melihat status penanganan</p>
+                </div>
+            </div>
+            <button class="btn-icon" id="btnCloseCekTiket">
+                <i data-lucide="x"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <div class="form-group">
+                <label class="form-label">Nomor Tiket</label>
+                <input type="text" id="inputCekTiket" class="form-input" 
+                    placeholder="Contoh: IT-20261226-001" autocomplete="off">
+                <small class="form-hint">Nomor tiket yang Anda terima saat submit keluhan</small>
+            </div>
+            <button class="btn btn-primary btn-block" id="btnCariTiket">
+                <i data-lucide="search"></i>
+                Cari Tiket
+            </button>
+
+            <!-- Hasil Pencarian (hidden by default) -->
+            <div id="hasilCekTiket" style="display:none; margin-top:20px;">
+                <div class="detail-box">
+                    <div class="detail-header">
+                        <span class="detail-label">HASIL PENCARIAN</span>
+                        <span id="cekStatusBadge" class="status-badge-table"></span>
+                    </div>
+                    <div class="detail-grid">
+                        <div>
+                            <p class="detail-label-sm">No Tiket</p>
+                            <p class="detail-value" id="cekNoTiket" style="font-family:monospace; font-weight:700;"></p>
+                        </div>
+                        <div>
+                            <p class="detail-label-sm">Tanggal Keluhan</p>
+                            <p class="detail-value" id="cekTanggal"></p>
+                        </div>
+                    </div>
+                    <div class="detail-grid">
+                        <div>
+                            <p class="detail-label-sm">Ruangan</p>
+                            <p class="detail-value" id="cekRuangan"></p>
+                        </div>
+                        <div>
+                            <p class="detail-label-sm">Jenis Keluhan</p>
+                            <p class="detail-value" id="cekJenis"></p>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="detail-label-sm">Deskripsi Keluhan</p>
+                        <p class="detail-value" id="cekDeskripsi"></p>
+                    </div>
+                    <div id="cekTindakanContainer" style="display:none; margin-top:16px; padding-top:16px; border-top:1px dashed var(--color-border);">
+                        <p class="detail-label-sm">Tindakan IT Support</p>
+                        <p class="detail-value" id="cekTindakan"></p>
+                        <p class="detail-label-sm" style="margin-top:12px;">Waktu Respons</p>
+                        <p class="detail-value" id="cekWaktuRespons" style="color:var(--color-primary); font-weight:700;"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="app.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>

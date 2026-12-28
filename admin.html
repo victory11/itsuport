@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin IT - Dashboard RSUD Patut Patuh Patju</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+</head>
+<body class="admin-page">
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <i data-lucide="headset"></i>
+            </div>
+            <div class="brand-text">
+                <h3>IT Support</h3>
+                <p>RSUD Patut Patuh Patju</p>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-item active" data-section="dashboard">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Dashboard</span>
+            </a>
+            <a href="#" class="nav-item" data-section="listKeluhan">
+                <i data-lucide="inbox"></i>
+                <span>List Keluhan Masuk</span>
+                <span class="nav-badge" id="navBadge">14</span>
+            </a>
+            <a href="#" class="nav-item" data-section="masterData">
+                <i data-lucide="database"></i>
+                <span>Master Data</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-user">
+            <div class="user-avatar" id="userAvatar">BS</div>
+            <div class="user-info">
+                <p class="user-name" id="userName">Budi Santoso</p>
+                <p class="user-role">Admin IT</p>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Sidebar Overlay (mobile) -->
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <!-- Topbar -->
+        <header class="admin-topbar">
+            <div class="topbar-left">
+                <button class="btn-icon btn-hamburger" id="btnToggleSidebar" type="button">
+                    <i data-lucide="menu"></i>
+                </button>
+                <div class="topbar-title">
+                    <h2>Dashboard</h2>
+                </div>
+            </div>
+            <div class="topbar-right">
+                <button class="btn btn-danger btn-sm" id="btnLogout" type="button">
+                    <i data-lucide="log-out"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Section -->
+        <section class="admin-section active" id="sectionDashboard">
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Total Keluhan Masuk</span>
+                        <div class="stat-icon bg-brown">
+                            <i data-lucide="ticket"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="statTotal">48</div>
+                    <p class="stat-desc">Bulan Desember 2026</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Dalam Proses</span>
+                        <div class="stat-icon bg-yellow">
+                            <i data-lucide="loader"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value text-brown" id="statProses">14</div>
+                    <p class="stat-desc">Rata-rata respons 16 menit</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Selesai</span>
+                        <div class="stat-icon bg-green">
+                            <i data-lucide="check-circle-2"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value text-green" id="statSelesai">31</div>
+                    <p class="stat-desc">64.5% tingkat penyelesaian</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <span class="stat-label">Tidak Ditindaklanjuti</span>
+                        <div class="stat-icon bg-red">
+                            <i data-lucide="ban"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value text-red" id="statTidak">3</div>
+                    <p class="stat-desc">Menunggu pengadaan vendor</p>
+                </div>
+            </div>
+
+            <!-- List Keluhan -->
+            <div class="card" id="listKeluhanSection">
+                <div class="card-toolbar">
+                    <div class="search-box">
+                        <i data-lucide="search"></i>
+                        <input type="text" id="searchKeluhan" placeholder="Cari no tiket, ruangan, atau keluhan...">
+                    </div>
+                    <div class="filter-group">
+                        <button class="btn-filter active" data-filter="semua">Semua</button>
+                        <button class="btn-filter" data-filter="Dalam Proses">Dalam Proses</button>
+                        <button class="btn-filter" data-filter="Selesai">Selesai</button>
+                        <button class="btn-filter" data-filter="Tidak Dapat Ditindaklanjuti">Tidak Dapat Ditindaklanjuti</button>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>NO TIKET</th>
+                                <th>TANGGAL & RUANGAN</th>
+                                <th>JENIS & KELUHAN</th>
+                                <th>WAKTU RESPONS</th>
+                                <th>STATUS</th>
+                                <th>ACTION</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableKeluhanBody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Master Data Section -->
+        <section class="admin-section" id="sectionMasterData">
+            <div class="master-grid">
+                <div class="master-card">
+                    <div class="master-header">
+                        <h3>
+                            <i data-lucide="users"></i>
+                            Akun Admin
+                        </h3>
+                        <button class="btn btn-primary btn-sm" data-master="admin" type="button">
+                            <i data-lucide="plus"></i>
+                            Tambah
+                        </button>
+                    </div>
+                    <div class="master-list" id="listAdmin"></div>
+                </div>
+
+                <div class="master-card">
+                    <div class="master-header">
+                        <h3>
+                            <i data-lucide="door-open"></i>
+                            List Ruangan
+                        </h3>
+                        <button class="btn btn-primary btn-sm" data-master="ruangan" type="button">
+                            <i data-lucide="plus"></i>
+                            Tambah
+                        </button>
+                    </div>
+                    <div class="master-list" id="listRuangan"></div>
+                </div>
+
+                <div class="master-card">
+                    <div class="master-header">
+                        <h3>
+                            <i data-lucide="tags"></i>
+                            Jenis Keluhan
+                        </h3>
+                        <button class="btn btn-primary btn-sm" data-master="jenis" type="button">
+                            <i data-lucide="plus"></i>
+                            Tambah
+                        </button>
+                    </div>
+                    <div class="master-list" id="listJenis"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal Tindak Lanjut -->
+    <div class="modal-overlay" id="modalTindakLanjut" style="display:none;">
+        <div class="modal modal-lg">
+            <div class="modal-header">
+                <div class="modal-title-group">
+                    <div class="modal-icon bg-brown">
+                        <i data-lucide="wrench"></i>
+                    </div>
+                    <div>
+                        <h3>Tindak Lanjut Keluhan</h3>
+                        <p class="modal-subtitle" id="modalTicketInfo">IT-20261226-001 • IGD</p>
+                    </div>
+                </div>
+                <button class="btn-icon" id="btnCloseTindakLanjut" type="button">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+
+            <div class="modal-body">
+                <div class="detail-box">
+                    <div class="detail-header">
+                        <span class="detail-label">DETAIL KELUHAN MASUK</span>
+                        <span id="detailTanggal">26 Des 2026, 09:45</span>
+                    </div>
+                    <div class="detail-grid">
+                        <div>
+                            <p class="detail-label-sm">Ruangan</p>
+                            <p class="detail-value" id="detailRuangan">IGD (Instalasi Gawat Darurat)</p>
+                        </div>
+                        <div>
+                            <p class="detail-label-sm">Jenis Keluhan</p>
+                            <p class="detail-value" id="detailJenis">Hardware • Printer</p>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="detail-label-sm">Uraian Keluhan</p>
+                        <p class="detail-value" id="detailDeskripsi">Printer label pasien macet dan tidak bisa mencetak gelang pasien baru.</p>
+                    </div>
+                    <div id="detailFotoContainer" style="display:none;">
+                        <p class="detail-label-sm">Lampiran Foto Keluhan</p>
+                        <a href="#" id="detailFotoLink" class="foto-link" target="_blank">
+                            <i data-lucide="image"></i>
+                            <span id="detailFotoName">foto_printer_igd.jpg</span>
+                            <span>(Google Drive)</span>
+                        </a>
+                    </div>
+                </div>
+
+                <form id="formTindakLanjut" class="mt-4">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i data-lucide="calendar-check"></i>
+                                Tanggal Tindak Lanjut
+                            </label>
+                            <input type="datetime-local" id="tanggalTindakLanjut" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i data-lucide="camera"></i>
+                                Foto Setelah Tindak Lanjut (Opsional)
+                            </label>
+                            <input type="file" id="fotoTindakLanjut" accept=".jpg,.jpeg,.png" class="form-input">
+                            <small class="form-hint">Format .jpg/.png/.jpeg, maks. 2 MB</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">
+                            <i data-lucide="wrench"></i>
+                            Tindakan IT Support
+                        </label>
+                        <textarea id="tindakanIt" class="form-textarea" rows="3" required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Status Penanganan</label>
+                        <div class="status-radio-group">
+                            <label class="status-radio selected" data-status="Selesai">
+                                <input type="radio" name="statusTl" value="Selesai" checked>
+                                <span class="status-radio-indicator bg-green">
+                                    <i data-lucide="check-circle-2"></i>
+                                </span>
+                                <span>Selesai</span>
+                            </label>
+                            <label class="status-radio" data-status="Dalam Proses">
+                                <input type="radio" name="statusTl" value="Dalam Proses">
+                                <span class="status-radio-indicator bg-yellow">
+                                    <i data-lucide="loader"></i>
+                                </span>
+                                <span>Dalam Proses</span>
+                            </label>
+                            <label class="status-radio" data-status="Tidak Dapat Ditindaklanjuti">
+                                <input type="radio" name="statusTl" value="Tidak Dapat Ditindaklanjuti">
+                                <span class="status-radio-indicator bg-red">
+                                    <i data-lucide="ban"></i>
+                                </span>
+                                <span>Tidak Ditindaklanjuti</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline" id="btnBatalTl">Batal</button>
+                        <button type="submit" class="btn btn-primary" id="btnSimpanTl">
+                            <i data-lucide="save"></i>
+                            Simpan Tindak Lanjut
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Master Data -->
+    <div class="modal-overlay" id="modalMaster" style="display:none;">
+        <div class="modal modal-md">
+            <div class="modal-header">
+                <h3 id="masterModalTitle">Tambah Data</h3>
+                <button class="btn-icon" id="btnCloseMaster" type="button">
+                    <i data-lucide="x"></i>
+                </button>
+            </div>
+            <form id="formMaster" class="modal-body">
+                <div id="masterFormFields"></div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" id="btnBatalMaster">Batal</button>
+                    <button type="submit" class="btn btn-primary" id="btnSimpanMaster">
+                        <i data-lucide="save"></i>
+                        Simpan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="adminApp.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
