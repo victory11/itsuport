@@ -19,7 +19,10 @@
         selectedTiket: null,
         masterData: { admin: [], ruangan: [], jenis: [] },
         masterType: null,
-        isSubmitting: false
+        isSubmitting: false,
+        // === TAMBAHKAN 2 BARIS INI ===
+        currentPage: 1,
+        itemsPerPage: 10
     };
 
     function initAdminApp() {
@@ -95,6 +98,18 @@
                 applyFilterAndSearch();
             });
         }
+
+        const perPageSelect = document.getElementById('perPageSelect');
+            if (perPageSelect) {
+                perPageSelect.addEventListener('change', function() {
+                    const newPerPage = parseInt(this.value);
+                    if (!isNaN(newPerPage) && newPerPage > 0) {
+                        state.itemsPerPage = newPerPage;
+                        state.currentPage = 1;
+                        renderTableKeluhan();
+                    }
+                });
+            }
 
         // Logout
         const btnLogout = document.getElementById('btnLogout');
@@ -227,67 +242,88 @@
         renderTableKeluhan();
     }
 
-    function renderTableKeluhan() {
-        const tbody = document.getElementById('tableKeluhanBody');
-        if (!tbody) return;
-        tbody.innerHTML = '';
+        function renderTableKeluhan() {
+            const tbody = document.getElementById('tableKeluhanBody');
+            if (!tbody) return;
+            tbody.innerHTML = '';
 
-        if (state.filteredList.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-text-muted);">Tidak ada data keluhan</td></tr>';
-            return;
+            const totalItems = state.filteredList.length;
+            const totalPages = Math.max(1, Math.ceil(totalItems / state.itemsPerPage));
+
+            // Pastikan currentPage valid
+            if (state.currentPage > totalPages) {
+                state.currentPage = totalPages;
+            }
+            if (state.currentPage < 1) {
+                state.currentPage = 1;
+            }
+
+            // Hitung slice untuk halaman aktif
+            const startIndex = (state.currentPage - 1) * state.itemsPerPage;
+            const endIndex = Math.min(startIndex + state.itemsPerPage, totalItems);
+            const pageItems = state.filteredList.slice(startIndex, endIndex);
+
+            // Render baris tabel
+            if (pageItems.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--color-text-muted);">Tidak ada data keluhan</td></tr>';
+            } else {
+                pageItems.forEach(k => {
+                    const tr = document.createElement('tr');
+                    const statusClass = k.status === 'Selesai' ? 'status-selesai' : k.status === 'Dalam Proses' ? 'status-proses' : 'status-tidak';
+                    const statusIcon = k.status === 'Selesai' ? 'check-circle-2' : k.status === 'Dalam Proses' ? 'loader' : 'ban';
+                    const actionIcon = (k.status === 'Selesai' || k.status === 'Tidak Dapat Ditindaklanjuti') ? 'eye' : 'wrench';
+
+                    tr.innerHTML = `
+                        <td><span class="ticket-link" data-tiket="${escapeHtml(k.idTiket)}">${escapeHtml(k.idTiket)}</span></td>
+                        <td>
+                            <div class="ruangan-name">${escapeHtml(k.ruangan)}</div>
+                            <div class="tanggal-text">${escapeHtml(formatTanggal(k.tanggalKeluhan))}</div>
+                        </td>
+                        <td>
+                            <div class="jenis-text">${escapeHtml(k.jenisKeluhan)}${k.subJenisKeluhan ? ' • ' + escapeHtml(k.subJenisKeluhan) : ''}</div>
+                            <div class="deskripsi-text">${escapeHtml(truncate(k.deskripsi, 60))}</div>
+                        </td>
+                        <td><span class="waktu-respons">${escapeHtml(k.waktuRespons || '-')}</span></td>
+                        <td><span class="status-badge-table ${statusClass}"><i data-lucide="${statusIcon}"></i>${escapeHtml(k.status)}</span></td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-tindak ${k.status === 'Selesai' ? 'view' : ''}" data-tiket="${escapeHtml(k.idTiket)}" type="button">
+                                    <i data-lucide="${actionIcon}"></i> Tindak Lanjut
+                                </button>
+                                <button class="btn-action btn-hapus" data-tiket="${escapeHtml(k.idTiket)}" title="Hapus" type="button">
+                                    <i data-lucide="trash-2"></i>
+                                </button>
+                            </div>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            lucide.createIcons();
+
+            // Bind event tombol di tabel
+            tbody.querySelectorAll('.ticket-link, .btn-tindak').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    openTindakLanjutModal(this.getAttribute('data-tiket'));
+                });
+            });
+
+            tbody.querySelectorAll('.btn-hapus').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const tiket = this.getAttribute('data-tiket');
+                    if (confirm('Yakin ingin menghapus keluhan ' + tiket + '?')) {
+                        hapusKeluhan(tiket);
+                    }
+                });
+            });
+
+            // Render pagination
+            renderPagination(totalItems, totalPages);
         }
 
-        state.filteredList.forEach(k => {
-            const tr = document.createElement('tr');
-            const statusClass = k.status === 'Selesai' ? 'status-selesai' : k.status === 'Dalam Proses' ? 'status-proses' : 'status-tidak';
-            const statusIcon = k.status === 'Selesai' ? 'check-circle-2' : k.status === 'Dalam Proses' ? 'loader' : 'ban';
-            const actionIcon = (k.status === 'Selesai' || k.status === 'Tidak Dapat Ditindaklanjuti') ? 'eye' : 'wrench';
-
-            tr.innerHTML = `
-                <td><span class="ticket-link" data-tiket="${escapeHtml(k.idTiket)}">${escapeHtml(k.idTiket)}</span></td>
-                <td>
-                    <div class="ruangan-name">${escapeHtml(k.ruangan)}</div>
-                    <div class="tanggal-text">${escapeHtml(formatTanggal(k.tanggalKeluhan))}</div>
-                </td>
-                <td>
-                    <div class="jenis-text">${escapeHtml(k.jenisKeluhan)}${k.subJenisKeluhan ? ' • ' + escapeHtml(k.subJenisKeluhan) : ''}</div>
-                    <div class="deskripsi-text">${escapeHtml(truncate(k.deskripsi, 60))}</div>
-                </td>
-                <td><span class="waktu-respons">${escapeHtml(k.waktuRespons || '-')}</span></td>
-                <td><span class="status-badge-table ${statusClass}"><i data-lucide="${statusIcon}"></i>${escapeHtml(k.status)}</span></td>
-                <td>
-                    <div class="action-buttons">
-                        <button class="btn-action btn-tindak ${k.status === 'Selesai' ? 'view' : ''}" data-tiket="${escapeHtml(k.idTiket)}" type="button">
-                            <i data-lucide="${actionIcon}"></i> Tindak Lanjut
-                        </button>
-                        <button class="btn-action btn-hapus" data-tiket="${escapeHtml(k.idTiket)}" title="Hapus" type="button">
-                            <i data-lucide="trash-2"></i>
-                        </button>
-                    </div>
-                </td>
-            `;
-            tbody.appendChild(tr);
-        });
-
-        lucide.createIcons();
-
-        tbody.querySelectorAll('.ticket-link, .btn-tindak').forEach(btn => {
-            btn.addEventListener('click', function() {
-                openTindakLanjutModal(this.getAttribute('data-tiket'));
-            });
-        });
-
-        tbody.querySelectorAll('.btn-hapus').forEach(btn => {
-            btn.addEventListener('click', function() {
-                const tiket = this.getAttribute('data-tiket');
-                if (confirm('Yakin ingin menghapus keluhan ' + tiket + '?')) {
-                    hapusKeluhan(tiket);
-                }
-            });
-        });
-    }
-
     function applyFilterAndSearch() {
+        resetPagination();
         state.filteredList = state.keluhanList.filter(k => {
             const matchFilter = state.currentFilter === 'semua' || k.status === state.currentFilter;
             const s = state.currentSearch;
@@ -751,4 +787,123 @@
     } else {
         initAdminApp();
     }
+
+// ============================================
+// PAGINATION
+// ============================================
+function renderPagination(totalItems, totalPages) {
+    const container = document.getElementById('paginationContainer');
+    const info = document.getElementById('paginationInfo');
+    const controls = document.getElementById('paginationControls');
+    const perPageSelect = document.getElementById('perPageSelect');
+
+    if (!container) return;
+
+    // Sembunyikan pagination jika data <= itemsPerPage
+    if (totalItems <= state.itemsPerPage) {
+        container.style.display = 'none';
+        return;
+    }
+
+    container.style.display = 'flex';
+
+    // Update info teks
+    const startIndex = (state.currentPage - 1) * state.itemsPerPage + 1;
+    const endIndex = Math.min(state.currentPage * state.itemsPerPage, totalItems);
+    if (info) {
+        info.textContent = `Menampilkan ${startIndex}-${endIndex} dari ${totalItems} keluhan`;
+    }
+
+    // Set value select per-page
+    if (perPageSelect) {
+        perPageSelect.value = state.itemsPerPage;
+    }
+
+    // Render tombol pagination
+    if (!controls) return;
+    controls.innerHTML = '';
+
+    // Tombol Previous
+    const btnPrev = document.createElement('button');
+    btnPrev.className = 'pagination-btn' + (state.currentPage === 1 ? ' disabled' : '');
+    btnPrev.innerHTML = '<i data-lucide="chevron-left"></i>';
+    btnPrev.disabled = state.currentPage === 1;
+    btnPrev.addEventListener('click', () => goToPage(state.currentPage - 1));
+    controls.appendChild(btnPrev);
+
+    // Nomor halaman dengan ellipsis
+    const pages = generatePageNumbers(state.currentPage, totalPages);
+    pages.forEach(p => {
+        if (p === '...') {
+            const span = document.createElement('span');
+            span.className = 'pagination-ellipsis';
+            span.textContent = '...';
+            controls.appendChild(span);
+        } else {
+            const btn = document.createElement('button');
+            btn.className = 'pagination-btn' + (p === state.currentPage ? ' active' : '');
+            btn.textContent = p;
+            btn.addEventListener('click', () => goToPage(p));
+            controls.appendChild(btn);
+        }
+    });
+
+    // Tombol Next
+    const btnNext = document.createElement('button');
+    btnNext.className = 'pagination-btn' + (state.currentPage === totalPages ? ' disabled' : '');
+    btnNext.innerHTML = '<i data-lucide="chevron-right"></i>';
+    btnNext.disabled = state.currentPage === totalPages;
+    btnNext.addEventListener('click', () => goToPage(state.currentPage + 1));
+    controls.appendChild(btnNext);
+
+    lucide.createIcons();
+}
+
+function generatePageNumbers(current, total) {
+    if (total <= 7) {
+        return Array.from({ length: total }, (_, i) => i + 1);
+    }
+
+    const pages = [];
+    pages.push(1);
+
+    if (current > 3) {
+        pages.push('...');
+    }
+
+    const start = Math.max(2, current - 1);
+    const end = Math.min(total - 1, current + 1);
+
+    for (let i = start; i <= end; i++) {
+        pages.push(i);
+    }
+
+    if (current < total - 2) {
+        pages.push('...');
+    }
+
+    pages.push(total);
+    return pages;
+}
+
+function goToPage(page) {
+    const totalPages = Math.ceil(state.filteredList.length / state.itemsPerPage);
+    if (page < 1 || page > totalPages) return;
+
+    state.currentPage = page;
+    renderTableKeluhan();
+
+    // Scroll ke atas tabel
+    const listSection = document.getElementById('listKeluhanSection');
+    if (listSection) {
+        listSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+}
+
+function resetPagination() {
+    state.currentPage = 1;
+}
+
+
+
 })();

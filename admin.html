@@ -144,11 +144,30 @@
                                 <th>ACTION</th>
                             </tr>
                         </thead>
-                        <tbody id="tableKeluhanBody">
-                        </tbody>
+                        <tbody id="tableKeluhanBody"></tbody>
                     </table>
                 </div>
-            </div>
+
+                <!-- Pagination -->
+                <div class="pagination-container" id="paginationContainer">
+                    <div class="pagination-info" id="paginationInfo">
+                        Menampilkan 0 dari 0 keluhan
+                    </div>
+                    <div class="pagination-controls" id="paginationControls">
+                        <!-- Tombol pagination di-render via JS -->
+                    </div>
+                    <div class="pagination-perpage">
+                        <label for="perPageSelect">Tampilkan:</label>
+                        <select id="perPageSelect" class="form-select-sm">
+                            <option value="10" selected>10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100">100</option>
+                        </select>
+                        <span>per halaman</span>
+                    </div>
+                </div>
+            
         </section>
 
         <!-- Master Data Section -->
